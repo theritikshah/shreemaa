@@ -1,8 +1,7 @@
 /**
- * Open roles shown on /jobs. Add real openings from HR here; while the list is
- * empty the page invites a general application instead of showing roles.
- *
- * Every role needs responsibilities, experience, location and level.
+ * An open role shown on /jobs. Roles are managed in Sanity as `jobOpening`
+ * documents (schema: sanity-schema/jobOpening.ts) and fetched by `getJobs()`.
+ * While there are none, the page invites a general application instead.
  */
 export type Job = {
   id: string;
@@ -15,5 +14,3 @@ export type Job = {
   summary: string;
   responsibilities: string[];
 };
-
-export const JOBS: Job[] = [];

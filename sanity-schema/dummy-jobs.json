@@ -1,0 +1,122 @@
+[
+  {
+    "_type": "jobOpening",
+    "title": "Senior Manager · Marketplace Operations",
+    "department": "Operations",
+    "location": "Mumbai",
+    "employmentType": "Full-time",
+    "level": "Senior",
+    "experience": "6–9 years",
+    "summary": "Lead end-to-end Amazon and Flipkart operations for our category brands.",
+    "responsibilities": [
+      "Own listings, inventory health and account performance across marketplaces",
+      "Lead a team of account managers and set weekly operating targets",
+      "Work with brand partners on launches, promotions and sale events"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Regional Sales Head · West",
+    "department": "Sales",
+    "location": "Mumbai",
+    "employmentType": "Full-time",
+    "level": "Lead",
+    "experience": "10+ years",
+    "summary": "Own the P&L for the western region across our distribution channels.",
+    "responsibilities": [
+      "Set and deliver regional revenue and margin targets",
+      "Build and manage the distributor and retail partner network",
+      "Lead and coach the regional sales team"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Supply Chain Lead",
+    "department": "Supply Chain",
+    "location": "Bhiwandi",
+    "employmentType": "Full-time",
+    "level": "Senior",
+    "experience": "7–10 years",
+    "summary": "Optimise warehouse operations across 300,000+ sq ft of infrastructure.",
+    "responsibilities": [
+      "Run inbound, storage and outbound operations across our warehouses",
+      "Improve throughput, accuracy and cost per order",
+      "Coordinate with logistics partners on dispatch and returns"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Performance Marketing Manager",
+    "department": "Marketing",
+    "location": "Mumbai",
+    "employmentType": "Full-time",
+    "level": "Mid",
+    "experience": "4–6 years",
+    "summary": "Drive paid-media performance across Amazon Ads and Flipkart CPC.",
+    "responsibilities": [
+      "Plan and manage sponsored ads budgets across marketplaces",
+      "Track ROAS, TACoS and share of voice, and report weekly",
+      "Test new campaign structures and creatives"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Finance Manager · Treasury",
+    "department": "Finance",
+    "location": "Mumbai",
+    "employmentType": "Full-time",
+    "level": "Senior",
+    "experience": "6–8 years",
+    "summary": "Manage working capital and channel financing programmes.",
+    "responsibilities": [
+      "Forecast cash flow and manage working capital limits",
+      "Run channel financing programmes with banks and partners",
+      "Support month-end close and treasury reporting"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Engineering Lead · Internal Tools",
+    "department": "Technology",
+    "location": "Bengaluru",
+    "employmentType": "Full-time",
+    "level": "Lead",
+    "experience": "7–10 years",
+    "summary": "Build internal systems that support our nationwide operations.",
+    "responsibilities": [
+      "Design and ship tools for inventory, orders and reporting",
+      "Lead a small team of engineers and review their work",
+      "Integrate marketplace and logistics partner APIs"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Trade Operations Executive",
+    "department": "Operations",
+    "location": "Mumbai",
+    "employmentType": "Full-time",
+    "level": "Entry",
+    "experience": "1–3 years",
+    "summary": "Coordinate cross-border trade documentation and logistics.",
+    "responsibilities": [
+      "Prepare and check import and export documentation",
+      "Track shipments with freight forwarders and customs brokers",
+      "Keep trade records up to date for audits"
+    ]
+  },
+  {
+    "_type": "jobOpening",
+    "title": "Category Manager · Smartphones",
+    "department": "Operations",
+    "location": "Mumbai",
+    "employmentType": "Full-time",
+    "level": "Mid",
+    "experience": "4–7 years",
+    "summary": "Own the smartphone category P&L across marketplaces.",
+    "responsibilities": [
+      "Plan assortment, pricing and stock for the smartphone category",
+      "Negotiate with brands on margins, launches and promotions",
+      "Track category sales and act on weekly performance"
+    ]
+  }
+]

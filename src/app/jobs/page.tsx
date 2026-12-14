@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JobsView } from "@/components/jobs/JobsView";
+import { getJobs } from "@/sanity/jobs";
 
 export const metadata: Metadata = {
   title: "Open Roles",
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function JobsPage() {
-  return <JobsView />;
+export default async function JobsPage() {
+  const jobs = await getJobs();
+  return <JobsView jobs={jobs} />;
 }
