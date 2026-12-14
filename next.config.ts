@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         hostname: "api.dicebear.com",
         pathname: "/10.x/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+        pathname: "/images/9mnvlk40/**",
+      },
     ],
   },
   async redirects() {

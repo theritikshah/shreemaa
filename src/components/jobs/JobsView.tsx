@@ -4,13 +4,11 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { MapPin, Briefcase, ArrowRight, X, ArrowLeft, Paperclip } from "lucide-react";
 import UnicornScene from "unicornstudio-react/next";
-import { JOBS as jobs, type Job } from "@/config/jobs";
+import type { Job } from "@/config/jobs";
 import { CONTACT } from "@/config/site";
 import { trackEvent } from "@/lib/analytics";
 import { RESUME_TYPES, resumeError as checkResume, type FormResponse } from "@/lib/forms";
 import { Honeypot } from "@/components/site/Honeypot";
-
-const departments = ["All", ...Array.from(new Set(jobs.map((j) => j.dept)))];
 
 const heroPhrases = [
   "problem solvers",
@@ -27,7 +25,8 @@ const heroPhrases = [
   "people who deliver",
 ];
 
-export function JobsView() {
+export function JobsView({ jobs }: { jobs: Job[] }) {
+  const departments = ["All", ...Array.from(new Set(jobs.map((j) => j.dept)))];
   const [filter, setFilter] = useState("All");
   // `null` job = general application.
   const [open, setOpen] = useState<{ job: Job | null } | null>(null);

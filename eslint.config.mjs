@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Studio schema kept here to copy into the standalone Studio; `sanity` isn't installed in this app.
+    "sanity-schema/**",
   ]),
 ]);
 
