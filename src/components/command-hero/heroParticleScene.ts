@@ -21,6 +21,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { createWebGL2Context } from "@/lib/webgl";
+import { sunBody } from "@/components/sun/store";
 import type { CommandPalette, CommandSceneConfig } from "./config";
 import {
   compositeFragmentShader,
@@ -150,6 +151,8 @@ export function createCommandScene(options: CommandSceneOptions): CommandSceneCo
     uSysD: { value: sysD },
     uSize: { value: sizeRanges(config) },
     uColor: { value: hexToVec3(palette.particle) },
+    uSun: { value: new Vector3() },
+    uTrail: { value: new Vector2() },
   };
   const particleMaterial = new ShaderMaterial({
     vertexShader: particleVertexShader,
@@ -233,6 +236,24 @@ export function createCommandScene(options: CommandSceneOptions): CommandSceneCo
   // Ambient clocks, independent of scroll.
   let time = 0;
   let intro = 0;
+
+  // The sun's influence fades in and out, and its trail point lags behind it,
+  // so the light stretches while it moves and gathers when it rests.
+  function followSun(dt: number) {
+    const sun = particleUniforms.uSun.value;
+    const trail = particleUniforms.uTrail.value;
+    const strength = sunBody.active ? 1 : 0;
+    if (sunBody.active) {
+      const box = stage.getBoundingClientRect();
+      const x = (sunBody.x - box.left - box.width / 2) / box.height;
+      const y = 0.5 - (sunBody.y - box.top) / box.height;
+      if (sun.z < 0.01) trail.set(x, y);
+      sun.x = x;
+      sun.y = y;
+    }
+    sun.z += (strength - sun.z) * (1 - Math.exp(-3 * dt));
+    trail.lerp(new Vector2(sun.x, sun.y), 1 - Math.exp(-3.2 * dt));
+  }
 
   const animated = () => !reducedMotion.matches;
 
@@ -327,6 +348,7 @@ export function createCommandScene(options: CommandSceneOptions): CommandSceneCo
     const ease = 1 - Math.exp(-14 * dt);
     morph += (input.morph - morph) * ease;
     surface += (input.surface - surface) * ease;
+    followSun(dt);
     renderFrame();
     frame = requestAnimationFrame(tick);
   }

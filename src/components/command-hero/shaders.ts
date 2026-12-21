@@ -34,8 +34,11 @@ export const particleVertexShader = /* glsl */ `
   uniform vec4 uSysC[SYSTEMS]; // pulseAmplitude, pulseSpeed, opacity, appearDelay
   uniform vec4 uSysD[SYSTEMS]; // morphStart, morphEnd, kind, strandSpacing
   uniform vec2 uSize[SYSTEMS];
+  uniform vec3 uSun;   // travelling sun: x, y in vh units, strength
+  uniform vec2 uTrail; // where it was a moment ago
 
   varying float vAlpha;
+  varying float vWarm;
 
   const float TAU = 6.2831853;
 
@@ -98,6 +101,17 @@ export const particleVertexShader = /* glsl */ `
     vec2 world = mix(flowPos, ringPos, m);
     float depth = mix(p.z, ringDepth, m);
     vec2 screen = world - vec2(0.0, uShift);
+
+    // The sun's gravity: nearby particles lean in and curl around it, and
+    // those along the path it just travelled hold its light.
+    vec2 toSun = uSun.xy - screen;
+    float pull = uSun.z * exp(-dot(toSun, toSun) / 0.030);
+    vec2 leg = uTrail - uSun.xy;
+    vec2 rel = screen - uSun.xy;
+    vec2 offTrail = rel - leg * clamp(dot(rel, leg) / max(dot(leg, leg), 1e-5), 0.0, 1.0);
+    float warm = uSun.z * exp(-dot(offTrail, offTrail) / 0.0035);
+    screen += (toSun * 0.42 + vec2(-toSun.y, toSun.x) * 0.3) * pull;
+    vWarm = max(warm, pull * 0.7);
     gl_Position = vec4(screen.x / uHalfWidth, screen.y / 0.5, 0.0, 1.0);
 
     float near = depth * 0.5 + 0.5;
@@ -117,6 +131,8 @@ export const particleVertexShader = /* glsl */ `
     float q = length(vec2(screen.x / (uQuiet.x * uHalfWidth), screen.y / uQuiet.y));
     alpha *= mix(mix(0.12, 1.0, smoothstep(0.55, 1.15, q)), 1.0, m);
 
+    alpha = min(1.0, alpha * (1.0 + 1.4 * vWarm) + 0.3 * vWarm * step(0.001, alpha));
+
     // Sub-pixel points are drawn at one pixel with proportionally less
     // alpha, so tiny particles don't read as bright clamped dots.
     if (size < 1.0) {
@@ -131,13 +147,15 @@ export const particleVertexShader = /* glsl */ `
 export const particleFragmentShader = /* glsl */ `
   uniform vec3 uColor;
   varying float vAlpha;
+  varying float vWarm;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = (1.0 - smoothstep(0.28, 0.5, d)) * vAlpha;
     if (a <= 0.002) discard;
     // Premultiplied, to match the premultiplied blend.
-    gl_FragColor = vec4(uColor * a, a);
+    vec3 color = mix(uColor, vec3(0.961, 0.639, 0.102), clamp(vWarm, 0.0, 1.0) * 0.85);
+    gl_FragColor = vec4(color * a, a);
   }
 `;
 

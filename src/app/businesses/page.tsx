@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { SunStop } from "@/components/site/SunStop";
 import { BUSINESSES, BUSINESS_COUNT_WORD } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -31,7 +32,7 @@ export default function BusinessesPage() {
           <h1 className="mt-4 max-w-4xl text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl">
             {BUSINESS_COUNT_WORD} businesses.
             <br />
-            One <span className="font-serif-display italic text-accent">commerce engine.</span>
+            One <span className="font-serif-display italic text-accent">commerce <SunStop>engine</SunStop></span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/65 md:text-xl">
             Each built for a different route to market, together connecting brands with customers across India and the

@@ -12,6 +12,7 @@ import {
   Sparkles,
   Database,
 } from "lucide-react";
+import { SunStop } from "@/components/site/SunStop";
 import { Counter } from "@/components/Counter";
 import { FIGURES } from "@/config/site";
 import { HeroPortalGrid } from "@/components/home/hero-portal-grid/HeroPortalGrid";
@@ -100,7 +101,7 @@ export function MarketplaceView() {
           >
             Win every aisle
             <br />
-            of India&apos;s <span className="font-serif-display italic text-accent">digital shelf</span>.
+            of India&apos;s <span className="font-serif-display italic text-accent">digital <SunStop>shelf</SunStop></span>
           </motion.h1>
 
           {/* Bottom row: subtitle + CTAs */}

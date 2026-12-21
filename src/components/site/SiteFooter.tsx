@@ -109,7 +109,7 @@ export function SiteFooter() {
         className="pointer-events-none absolute -bottom-[200px] -left-[100px] h-[520px] max-h-[80vw] w-[520px] max-w-[80vw] rounded-full bg-[rgba(255,122,69,0.14)] blur-[160px]"
       />
 
-      <div className="relative mx-auto max-w-[1280px] px-[clamp(20px,3vw,40px)] pt-[clamp(56px,6vw,88px)]">
+      <div className="relative z-10 mx-auto max-w-[1280px] px-[clamp(20px,3vw,40px)] pt-[clamp(56px,6vw,88px)]">
         {/* Band 1 — Contact CTA / contact-page newsletter */}
         <div className="flex flex-wrap items-end gap-[clamp(28px,4vw,48px)] border-b border-white/10 pb-[clamp(40px,5vw,64px)]">
           {isContactPage ? (
@@ -157,7 +157,7 @@ export function SiteFooter() {
                 <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
                   Start a conversation
                 </div>
-                <h2 className="mt-[clamp(14px,2vw,20px)] text-pretty font-display text-[clamp(30px,4.2vw,56px)] font-semibold leading-[1.04] tracking-[-0.03em]">
+                <h2 data-sun="sunset" className="mt-[clamp(14px,2vw,20px)] text-pretty font-display text-[clamp(30px,4.2vw,56px)] font-semibold leading-[1.04] tracking-[-0.03em]">
                   Let&apos;s put your brand in front of{" "}
                   <span className="font-serif-display italic text-accent">{FIGURES.consumersReached.prose} people.</span>
                 </h2>
@@ -169,7 +169,9 @@ export function SiteFooter() {
                 </p>
                 <Link
                   href="/contact"
-                  className={`group inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-white py-2 pl-[26px] pr-2 text-[15px] font-semibold text-ink motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:translate-x-[3px] ${focusRing}`}
+                  data-sun="cta"
+                  data-sun-lit="cta"
+                  className={`sun-lit sun-lit-button isolate group inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-white py-2 pl-[26px] pr-2 text-[15px] font-semibold text-ink motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:translate-x-[3px] ${focusRing}`}
                 >
                   Get in touch
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white">

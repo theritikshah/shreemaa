@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Phone,
 } from "lucide-react";
+import { SunStop } from "@/components/site/SunStop";
 import { z } from "zod";
 import { toast } from "sonner";
 import { LinkedinIcon, InstagramIcon } from "@/components/icons/BrandIcons";
@@ -133,7 +134,7 @@ export function ContactView() {
                   </motion.span>
                 </AnimatePresence>
                 <br />
-                <span className="text-ink">Let&apos;s talk.</span>
+                <span className="text-ink">Let&apos;s <SunStop>talk</SunStop></span>
               </h1>
 
               <div className="mt-12 grid grid-cols-12 gap-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SunStop } from "@/components/site/SunStop";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -65,7 +66,7 @@ export function GlobalTradeView() {
               Exporting smartphones
               <br />
               <span className="font-serif-display italic text-accent">
-                and electronics to the world.
+                and electronics to the <SunStop>world</SunStop>
               </span>
             </h1>
             <p className="mt-5 text-lg text-white/80 max-w-2xl leading-relaxed">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import { SunStop } from "@/components/site/SunStop";
 import type { Photo } from "./types";
 import { HeroCursorCta } from "./HeroCursorCta";
 import { LifeCarousel } from "./LifeCarousel";
@@ -23,7 +24,7 @@ export function CarouselHero({ photos, suspended, onOpen }: {
         <h1 id="careers-heading" className="text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em]">
           The people who
           <br />
-          <span className="font-display font-normal italic text-accent">build SMG</span>
+          <span className="font-display font-normal italic text-accent">build <SunStop>SMG</SunStop></span>
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft md:text-lg">
           Known by name, trusted with real decisions, and surrounded by people who

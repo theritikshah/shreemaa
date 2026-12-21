@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import {
   DEFAULT_PALETTE,
   DEFAULT_SCENE,
@@ -13,7 +13,8 @@ import type { CommandSceneController, SceneQuality } from "./heroParticleScene";
 import { KnockoutHeading, type KnockoutHandle } from "./KnockoutHeading";
 import { KNOCKOUT_HEADINGS } from "./knockoutPaths";
 import { ScrollActionLabels } from "./ScrollActionLabels";
-import { knockoutFrame, sequenceAt } from "./timeline";
+import { dropFinalStop, knockoutFrame, sequenceAt } from "./timeline";
+import { SunStop } from "@/components/site/SunStop";
 
 interface CommandHeroExperienceProps {
   /** The opening copy, usually a <HeroCopy>. Server-renderable; shown before any graphics load. */
@@ -22,6 +23,8 @@ interface CommandHeroExperienceProps {
   palette?: CommandPalette;
   scene?: CommandSceneConfig;
   quality?: SceneQuality | "auto";
+  /** Viewport heights the opening holds still before the sequence starts. */
+  lead?: number;
 }
 
 type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
@@ -58,6 +61,7 @@ export function CommandHeroExperience({
   palette = DEFAULT_PALETTE,
   scene = DEFAULT_SCENE,
   quality = "auto",
+  lead = 0,
 }: CommandHeroExperienceProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -68,7 +72,9 @@ export function CommandHeroExperience({
   const knockoutRef = useRef<KnockoutHandle>(null);
 
   const labelCount = copy.labels.length;
-  const layouts = KNOCKOUT_HEADINGS[copy.knockout];
+  // The travelling sun lands as the heading's full stop, so it isn't drawn.
+  const layouts = useMemo(() => dropFinalStop(KNOCKOUT_HEADINGS[copy.knockout]), [copy.knockout]);
+  const orbitsRef = useRef<SVGSVGElement>(null);
   // Scene and palette are plain data; key on their content, not identity.
   const sceneKey = JSON.stringify({ scene, palette, quality });
 
@@ -123,8 +129,9 @@ export function CommandHeroExperience({
         return;
       }
       const timeline = DESKTOP_TIMELINE;
-      const scrolled = -section!.getBoundingClientRect().top / viewportHeight;
-      lastFraction = scrolled / timeline.total;
+      const fromTop = -section!.getBoundingClientRect().top / viewportHeight;
+      const scrolled = fromTop - lead;
+      lastFraction = fromTop / (timeline.total + lead);
       lastDesktop = true;
       const state = sequenceAt(scrolled, timeline, labelCount);
 
@@ -135,6 +142,9 @@ export function CommandHeroExperience({
       labelWrap.style.opacity = state.labelsOpacity.toFixed(3);
       labelEls.forEach((el, i) => {
         el.style.opacity = state.labelOpacities[i].toFixed(3);
+        // Each business brightens its own orbit around the sun.
+        const orbit = orbitsRef.current?.children[i] as SVGElement | undefined;
+        if (orbit) orbit.style.strokeOpacity = (0.22 + 0.5 * state.labelOpacities[i] * state.labelsOpacity).toFixed(3);
       });
 
       knockoutRef.current?.apply({
@@ -163,7 +173,7 @@ export function CommandHeroExperience({
       if (lengthChanged && desktop && !reducedMotion.matches && lastFraction > 0 && lastFraction < 1) {
         const timeline = DESKTOP_TIMELINE;
         const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: sectionTop + lastFraction * timeline.total * viewportHeight, behavior: "instant" });
+        window.scrollTo({ top: sectionTop + lastFraction * (timeline.total + lead) * viewportHeight, behavior: "instant" });
       }
       schedule();
     };
@@ -206,22 +216,24 @@ export function CommandHeroExperience({
       controller?.dispose();
       controller = null;
     };
-  }, [sceneKey, labelCount, layouts]);
+  }, [sceneKey, labelCount, layouts, lead]);
 
   const [g0, g1, g2] = palette.gradient;
   const style = {
-    "--command-total-desktop": DESKTOP_TIMELINE.total,
+    "--command-total-desktop": DESKTOP_TIMELINE.total + lead,
     backgroundColor: palette.endBackground,
   } as CSSProperties;
 
   return (
     <section
       ref={sectionRef}
+      data-sun="hero"
       style={style}
       className="relative h-auto text-white md:h-[calc(100lvh*(1+var(--command-total-desktop)))] motion-reduce:h-auto"
     >
       <div
         ref={stageRef}
+        data-sun="stage"
         className="relative isolate min-h-svh w-full overflow-hidden md:sticky md:top-0 md:h-lvh md:min-h-0 motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-svh"
       >
         {/* Static gradient and glow: the whole look without WebGL, and the
@@ -247,6 +259,22 @@ export function CommandHeroExperience({
           style={{ backgroundImage: GRAIN_URL, display: "none" }}
         />
 
+        {/* Four orbital paths, one per business, around the sun as nucleus.
+            Placed and drawn by SunJourney. */}
+        <svg
+          ref={orbitsRef}
+          data-sun="orbits"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-10 overflow-visible opacity-0 motion-reduce:hidden"
+          width="1"
+          height="1"
+          fill="none"
+          stroke="#f7d9a4"
+        >
+          {[74, 106, 140, 176].map((rx, i) => (
+            <ellipse key={rx} rx={rx} ry={rx * 0.24} transform={`rotate(${[-9, -5, -7, -3][i]})`} pathLength={1} strokeDasharray="1" strokeDashoffset={1} />
+          ))}
+        </svg>
         <ScrollActionLabels ref={labelsRef} labels={copy.labels} />
         <KnockoutHeading layouts={layouts} handleRef={knockoutRef} overlayColor={palette.endBackground} textColor={palette.text} />
 
@@ -261,7 +289,10 @@ export function CommandHeroExperience({
       {/* The one announced heading and label summary. Visually the knockout
           and labels draw them; with reduced motion they show here as text. */}
       <div className="not-sr-only block px-6 pt-4 pb-16 text-center md:motion-safe:sr-only motion-reduce:not-sr-only motion-reduce:block motion-reduce:px-6 motion-reduce:pt-28 motion-reduce:pb-32 motion-reduce:text-center">
-        <h2 className="font-display text-4xl font-bold tracking-tight md:text-6xl">{copy.heading}</h2>
+        <h2 className="font-display text-4xl font-bold tracking-tight md:text-6xl">
+          {copy.heading.slice(0, copy.heading.lastIndexOf(" ") + 1)}
+          <SunStop anchor="engine-stop">{copy.heading.slice(copy.heading.lastIndexOf(" ") + 1).replace(/\.$/, "")}</SunStop>
+        </h2>
         <p className="mx-auto mt-5 max-w-xl text-white/70">{copy.labelsDescription}</p>
       </div>
     </section>

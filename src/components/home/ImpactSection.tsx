@@ -6,10 +6,10 @@ import { FIGURES, FOUNDED_YEAR } from "@/config/site";
 const { retailers, distributors, manufacturers, warehousingSqFt, consumersReached } = FIGURES;
 
 const statRail = [
-  { value: <Counter to={retailers.to} suffix={retailers.suffix} />, label: "Retailers in network" },
-  { value: <Counter to={distributors.to} suffix={distributors.suffix} />, label: "Distribution partners" },
-  { value: <Counter to={manufacturers.to} suffix={manufacturers.suffix} />, label: "Manufacturers" },
-  { value: <Counter to={warehousingSqFt.to} suffix={warehousingSqFt.suffix} />, label: "Owned warehousing" },
+  { value: <Counter to={retailers.to} suffix={retailers.suffix} sunKey="stat-1" />, label: "Retailers in network" },
+  { value: <Counter to={distributors.to} suffix={distributors.suffix} sunKey="stat-2" />, label: "Distribution partners" },
+  { value: <Counter to={manufacturers.to} suffix={manufacturers.suffix} sunKey="stat-3" />, label: "Manufacturers" },
+  { value: <Counter to={warehousingSqFt.to} suffix={warehousingSqFt.suffix} sunKey="stat-4" />, label: "Owned warehousing" },
 ];
 
 const cellBorders = [
@@ -39,7 +39,7 @@ export function ImpactSection() {
         className="absolute -top-[140px] -left-[120px] h-[520px] w-[520px] rounded-full bg-[rgba(225,27,34,0.10)] blur-[160px] pointer-events-none"
       />
 
-      <div className="relative z-[2] mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">
         {/* Band 1 — Intro */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">
@@ -92,7 +92,9 @@ export function ImpactSection() {
                 WebkitBackgroundClip: "text",
               }}
             >
-              <Counter to={consumersReached.to} suffix={consumersReached.suffix} />
+              <span data-sun="stat-0">
+                <Counter to={consumersReached.to} suffix={consumersReached.suffix} sunKey="stat-0" />
+              </span>
             </div>
             <div className="mt-[18px] text-xs uppercase tracking-[0.24em] text-[oklch(0.50_0.01_60)] font-semibold">
               Consumers reached every year
@@ -113,9 +115,10 @@ export function ImpactSection() {
           {statRail.map((s, i) => (
             <div
               key={s.label}
-              className={`pt-[30px] px-5 pb-12 md:pb-[88px] border-[oklch(0.88_0.012_75)] ${cellBorders[i]}`}
+              data-sun-lit={`stat-${i + 1}`}
+              className={`sun-lit pt-[30px] px-5 pb-12 md:pb-[88px] border-[oklch(0.88_0.012_75)] ${cellBorders[i]}`}
             >
-              <div className="font-display text-[34px] font-bold tracking-[-0.035em]">{s.value}</div>
+              <div className="font-display text-[34px] font-bold tracking-[-0.035em]"><span data-sun={`stat-${i + 1}`}>{s.value}</span></div>
               <div className="mt-2.5 text-xs uppercase tracking-[0.16em] text-[oklch(0.45_0.01_60)] font-semibold">
                 {s.label}
               </div>
