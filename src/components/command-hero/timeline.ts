@@ -1,5 +1,5 @@
 import type { CommandTimeline } from "./config";
-import type { KnockoutLayout } from "./knockoutPaths";
+import type { KnockoutLayout, KnockoutLayoutKey } from "./knockoutPaths";
 
 /**
  * Maps one number — viewport heights scrolled into the section — to every
@@ -60,6 +60,28 @@ export interface KnockoutFrame {
   y: number;
   /** Rendered font size of the final heading, px. */
   fontPx: number;
+}
+
+/** The full stop's outline is the last contour of the heading's path. */
+const finalStopAt = (d: string) => d.lastIndexOf("M");
+
+export function dropFinalStop(layouts: Record<KnockoutLayoutKey, KnockoutLayout>): Record<KnockoutLayoutKey, KnockoutLayout> {
+  const drop = (l: KnockoutLayout) => ({ ...l, d: l.d.slice(0, finalStopAt(l.d)) });
+  return { desktop: drop(layouts.desktop), mobile: drop(layouts.mobile) };
+}
+
+/** Centre and radius of the heading's full stop once settled, in stage pixels. */
+export function settledStop(layout: KnockoutLayout, width: number, height: number) {
+  const n = (layout.d.slice(finalStopAt(layout.d)).match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0);
+  const ys = n.filter((_, i) => i % 2 === 1);
+  const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2;
+  const frame = knockoutFrame(1, layout, width, height, false);
+  return {
+    x: frame.x + mid(xs) * frame.scale,
+    y: frame.y + mid(ys) * frame.scale,
+    r: ((Math.max(...xs) - Math.min(...xs)) / 2) * frame.scale,
+  };
 }
 
 /** Final heading size: large but always inside ~88% of the viewport width. */

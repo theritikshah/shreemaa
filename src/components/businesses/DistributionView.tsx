@@ -15,6 +15,7 @@ import {
   Factory,
   ExternalLink,
 } from "lucide-react";
+import { SunStop } from "@/components/site/SunStop";
 import { Counter } from "@/components/Counter";
 import { FIGURES, PARTNER_ONBOARDING_URL, isSafeExternalUrl } from "@/config/site";
 import { HeroTrafficBackground } from "@/components/hero-traffic/HeroTrafficBackground";
@@ -88,7 +89,7 @@ export function DistributionView() {
               India&apos;s leading
               <br />
               <span className="font-serif-display italic text-accent">
-                distribution house.
+                distribution <SunStop>house</SunStop>
               </span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70 md:text-xl">

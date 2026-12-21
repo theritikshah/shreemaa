@@ -2,24 +2,31 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
+import { useSun } from "@/components/sun/store";
 
 /**
  * Animated number. The server renders the real value, so search engines, link
  * previews and slow phones never see "0". Only a counter that starts below the
  * fold resets to 0 on hydration and counts up when it scrolls into view; one
  * already on screen, or under reduced motion, simply stays at its value.
+ *
+ * With `sunKey`, the home page's travelling sun drives the count instead: it
+ * follows scroll in both directions and completes as the sun arrives.
  */
 export function Counter({
   to,
   prefix = "",
   suffix = "",
   duration = 1800,
+  sunKey,
 }: {
   to: number;
   prefix?: string;
   suffix?: string;
   duration?: number;
+  sunKey?: string;
 }) {
+  const sun = useSun(sunKey ? `count:${sunKey}` : undefined);
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [val, setVal] = useState(to);
@@ -51,7 +58,7 @@ export function Counter({
   return (
     <span ref={ref}>
       {prefix}
-      {val.toLocaleString("en-IN")}
+      {(sun === undefined ? val : Math.round(sun * to)).toLocaleString("en-IN")}
       {suffix}
     </span>
   );

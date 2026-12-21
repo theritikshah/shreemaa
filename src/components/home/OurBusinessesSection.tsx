@@ -211,7 +211,7 @@ export function OurBusinessesSection() {
 
   return (
     <section id="our-businesses" className="py-16 md:py-36">
-      <div className="mx-auto max-w-7xl px-5 lg:px-10 relative">
+      <div data-sun="deck" className="mx-auto max-w-7xl px-5 lg:px-10 relative">
         {/* Sticky section header */}
         <div ref={headRef} className="z-0 pb-6 md:sticky md:top-7 md:pb-10">
           <div className="flex flex-wrap items-center gap-3.5 pb-4">
@@ -248,6 +248,7 @@ export function OurBusinessesSection() {
               ref={(el) => {
                 rectRefs.current[i] = el;
               }}
+              data-sun-card={card.key}
               className={`md:sticky md:top-[240px] md:h-[clamp(420px,58vh,560px)] ${
                 i === 0 ? "" : "mt-4 md:mt-[65vh]"
               }`}
@@ -323,6 +324,7 @@ export function OurBusinessesSection() {
                   <Image
                     src={card.collage}
                     alt={card.collageAlt}
+                    data-sun-art
                     className="w-full h-full object-contain object-bottom"
                   />
                 </div>
@@ -342,6 +344,7 @@ export function OurBusinessesSection() {
                       <Image
                         src={card.collage}
                         alt={card.collageAlt}
+                        data-sun-art
                         className="h-full w-auto object-contain drop-shadow-md"
                       />
                     </div>

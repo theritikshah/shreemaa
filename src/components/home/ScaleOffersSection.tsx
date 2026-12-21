@@ -52,13 +52,19 @@ export function ScaleOffersSection() {
           </div>
 
           {/* Right Column: Cards Scrolling Vertically */}
-          <div className="lg:col-span-7 flex flex-col gap-6 lg:gap-8">
+          <div data-sun="offers" className="relative lg:col-span-7 flex flex-col gap-6 lg:gap-8">
+            {/* Fine curve the sun follows beside the cards; drawn by SunJourney. */}
+            <svg data-sun="offers-path" aria-hidden className="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" fill="none">
+              <path stroke="rgb(255 255 255 / 0.12)" />
+              <path stroke="var(--sun)" strokeOpacity="0.55" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
+            </svg>
             {offers.map((offer) => {
               const Icon = offer.icon;
               return (
                 <article
                   key={offer.index}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#f6f4ef] text-ink shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-1 hover:border-white/30"
+                  data-sun-lit="offer"
+                  className="sun-lit sun-lit-edge group flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#f6f4ef] text-ink shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-1 hover:border-white/30"
                 >
                   {/* Card Details */}
                   <div className="flex flex-col justify-between bg-[#f6f4ef] p-6 text-ink md:p-8 lg:p-9">

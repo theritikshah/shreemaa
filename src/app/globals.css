@@ -36,6 +36,7 @@
   --brand: oklch(0.58 0.22 25); /* #E11B22 */
   --brand-2: oklch(0.66 0.22 25); /* #FF4D4D */
   --brand-3: oklch(0.72 0.19 45); /* #FF7A45 */
+  --sun: #f5a31a; /* the logo's saffron dot; decorative only, too pale for text on light */
   --accent: #df202e; /* text & icon accent */
   --accent-blue: oklch(0.62 0.18 250); /* #2F80ED */
 
@@ -104,6 +105,79 @@
 }
 @utility shadow-elevated {
   box-shadow: var(--shadow-elevated);
+}
+
+/* The brand's sun: the logo dot as a headline full stop (SunStop.tsx). */
+.sun-dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: var(--sun);
+}
+/* The travelling sun (sun/SunJourney.tsx). Its landing spots stay empty until
+   it arrives; with reduced motion they are ordinary static dots. */
+@media (prefers-reduced-motion: no-preference) {
+  .sun-dot[data-sun] {
+    visibility: hidden;
+  }
+}
+html[data-sun-journey] svg [data-sun="logo"] {
+  visibility: hidden;
+}
+.sun-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.sun-core,
+.sun-halo {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.sun-core {
+  width: 40px;
+  height: 40px;
+  background: var(--sun);
+}
+.sun-halo {
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(closest-side, rgb(245 163 26 / 0.5), rgb(245 163 26 / 0.16) 42%, transparent);
+}
+/* Sunlight falling on whatever the sun is beside. --lit is 0 to 1. */
+.sun-lit {
+  position: relative;
+}
+.sun-lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--lit, 0);
+  background: radial-gradient(70% 120% at 30% 25%, rgb(245 163 26 / 0.26), transparent 75%);
+}
+.sun-lit-edge::after {
+  background: linear-gradient(90deg, rgb(245 163 26 / 0.22), transparent 28%);
+  box-shadow: inset 2px 0 0 rgb(245 163 26 / 0.75);
+}
+.sun-lit-button::after {
+  inset: -10px;
+  z-index: -1;
+  border-radius: 999px;
+  background: rgb(245 163 26 / 0.4);
+  filter: blur(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-lit::after {
+    opacity: 0;
+  }
 }
 
 @keyframes gradient-shift {

@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Rocket } from "lucide-react";
 import { ImpactSection } from "@/components/home/ImpactSection";
 import { OurBusinessesSection } from "@/components/home/OurBusinessesSection";
 import { ScaleOffersSection } from "@/components/home/ScaleOffersSection";
 import { CommandHeroExperience } from "@/components/command-hero/CommandHeroExperience";
 import { HeroCopy } from "@/components/command-hero/HeroCopy";
+import { SunStop } from "@/components/site/SunStop";
+import { SUN_LEAD, SunJourney } from "@/components/sun/SunJourney";
+import { sunActions, useSun } from "@/components/sun/store";
 import { HOME_COPY } from "@/components/command-hero/config";
 import { BUSINESS_COUNT_WORD, BUSINESSES, FIGURES } from "@/config/site";
 
@@ -17,9 +20,12 @@ const brands = ["Amazon", "Flipkart", "Samsung", "Xiaomi", "OPPO", "vivo", "real
 export function HomeView() {
   return (
     <>
+      <SunJourney />
+
       {/* HERO: particles → rings → "Four businesses. One commerce engine." */}
       <CommandHeroExperience
         copy={HOME_COPY}
+        lead={SUN_LEAD}
         hero={
           <HeroCopy
             eyebrow={
@@ -30,7 +36,7 @@ export function HomeView() {
             title={
               <>
                 The launchpad for <br />
-                <span className="font-display italic text-accent">global brands.</span>
+                <span className="font-display italic text-accent">global <SunStop anchor="hero-stop">brands</SunStop></span>
               </>
             }
             description={
@@ -62,12 +68,12 @@ export function HomeView() {
 
       {/* TRUSTED BY */}
       <section className="py-14 bg-surface-2 border-y border-line overflow-hidden">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 mb-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 mb-8">
           <p className="text-center text-[11px] uppercase tracking-[0.24em] text-ink-soft font-medium">
             Trusted by global brands & India&apos;s largest marketplaces
           </p>
         </div>
-        <div className="relative">
+        <div className="relative z-10">
           <div className="flex gap-16 animate-marquee whitespace-nowrap">
             {[...brands, ...brands].map((b, i) => (
               <span key={i} className="text-xl md:text-2xl font-display font-semibold text-ink/35 hover:text-ink/80 transition-colors">
@@ -195,10 +201,25 @@ function WhoWeAre() {
     return () => clearInterval(id);
   }, []);
 
-  const era = eras[active];
+  // On the home page the travelling sun owns the timeline: scrolling moves it,
+  // and choosing a milestone scrolls there. Otherwise it responds to hover.
+  const sunEra = useSun("era");
+  const guided = sunEra !== undefined;
+  const current = sunEra ?? active;
+  const chipsRef = useRef<HTMLUListElement>(null);
+
+  // Phones: keep the current year chip in view as the sun passes along.
+  useEffect(() => {
+    const list = chipsRef.current;
+    const chip = list?.children[current] as HTMLElement | undefined;
+    if (!guided || !list || !chip || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
+  }, [guided, current]);
+
+  const era = eras[current];
 
   return (
-    <section className="relative overflow-hidden bg-ink text-white py-20 md:py-36">
+    <section className="relative overflow-clip bg-ink text-white py-20 md:py-36">
       {/* ambient glows */}
       <div className="absolute -top-32 -left-32 h-[420px] w-[420px] rounded-full bg-brand/30 blur-[140px]" />
       <div className="absolute -bottom-40 right-0 h-[480px] w-[480px] rounded-full bg-brand-3/20 blur-[160px]" />
@@ -214,7 +235,7 @@ function WhoWeAre() {
         }}
       />
 
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">
         {/* Header row */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
           <div className="max-w-3xl">
@@ -245,20 +266,22 @@ function WhoWeAre() {
           </p>
         </div>
 
-        {/* Interactive eras */}
-        <div className="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-14">
+        {/* Interactive eras. The spacer gives the pinned grid scroll to travel
+            through the milestones; SunJourney sizes it and sets the pin. */}
+        <div data-sun="era-track" className="mt-12 md:mt-16">
+        <div data-sun="era-grid" className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-14">
           {/* Era picker */}
-          <div className="lg:col-span-5">
-            <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:block lg:overflow-visible lg:p-0">
+          <div className="relative lg:col-span-5 lg:pl-9">
+            <ul ref={chipsRef} className="relative -mx-6 flex gap-2 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:block lg:overflow-visible lg:p-0">
               {eras.map((e, i) => {
-                const isActive = active === i;
+                const isActive = current === i;
                 return (
                   <li key={`${e.year}-${e.tag}`} className="shrink-0">
                     <button
                       type="button"
-                      onMouseEnter={() => setActive(i)}
-                      onFocus={() => setActive(i)}
-                      onClick={() => setActive(i)}
+                      onMouseEnter={() => !guided && setActive(i)}
+                      onFocus={() => !guided && setActive(i)}
+                      onClick={() => (guided ? sunActions.goToEra?.(i) : setActive(i))}
                       aria-pressed={isActive}
                       className={`group flex min-h-11 items-center gap-3 rounded-full border px-4 text-left transition-colors lg:w-full lg:gap-6 lg:rounded-none lg:border-0 lg:px-0 lg:py-2.5 ${
                         isActive ? "border-accent/60" : "border-white/15"
@@ -287,10 +310,14 @@ function WhoWeAre() {
                 );
               })}
             </ul>
+            {/* The line three decades draw behind the sun. */}
+            <div data-sun="era-line" aria-hidden className="relative mt-3 h-px overflow-hidden bg-white/15 lg:absolute lg:left-[11px] lg:top-6 lg:mt-0 lg:h-auto lg:w-px">
+              <div className="absolute inset-0 origin-left bg-[var(--sun)] [scale:var(--drawn,0)_1] lg:origin-top lg:[scale:1_var(--drawn,0)]" />
+            </div>
 
             <Link
               href="/about"
-              className="mt-6 lg:mt-10 inline-flex items-center gap-2 text-sm font-semibold border-b border-white/30 pb-1 hover:border-brand hover:text-accent transition-colors"
+              className="mt-10 hidden lg:inline-flex items-center gap-2 text-sm font-semibold border-b border-white/30 pb-1 hover:border-brand hover:text-accent transition-colors"
             >
               More about SMG <ArrowUpRight className="h-4 w-4" />
             </Link>
@@ -298,11 +325,11 @@ function WhoWeAre() {
 
           {/* Era detail card */}
           <div className="lg:col-span-7">
-            <div className="relative rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-6 md:p-12 min-h-[300px] md:min-h-[360px] overflow-hidden">
+            <div className="relative rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-6 md:p-12 min-h-[470px] md:min-h-[400px] lg:min-h-[470px] overflow-hidden">
               <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-gradient opacity-20 blur-3xl" />
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={active}
+                  key={current}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
@@ -311,7 +338,7 @@ function WhoWeAre() {
                 >
                   <div className="flex items-center gap-3 text-xs uppercase tracking-[0.24em] text-white/50">
                     <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                    Chapter {String(active + 1).padStart(2, "0")} · {era.year}
+                    Chapter {String(current + 1).padStart(2, "0")} · {era.year}
                   </div>
                   <h3 className="mt-6 text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
                     {era.title}
@@ -328,23 +355,38 @@ function WhoWeAre() {
               </AnimatePresence>
             </div>
 
-            {/* Mini stats strip */}
-            <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-px bg-white/10 rounded-2xl overflow-hidden border border-white/10">
-              {[
-                [`${FIGURES.yearsInBusiness.to} yrs`, "In market"],
-                [String(BUSINESSES.length), "Businesses"],
-                ["Pan-India", "Footprint"],
-                ["Global", "Reach"],
-              ].map(([n, l]) => (
-                <div key={l} className="bg-ink p-5">
-                  <div className="text-xl md:text-2xl font-display font-semibold tracking-tight">{n}</div>
-                  <div className="text-[11px] uppercase tracking-[0.16em] text-white/60 mt-1">{l}</div>
-                </div>
-              ))}
-            </div>
+            <MiniStats className="mt-6 hidden lg:grid" />
           </div>
         </div>
+        <div data-sun="era-spacer" aria-hidden />
+        </div>
+
+        <MiniStats className="mt-6 grid lg:hidden" />
+        <Link
+          href="/about"
+          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold border-b border-white/30 pb-1 lg:hidden"
+        >
+          More about SMG <ArrowUpRight className="h-4 w-4" />
+        </Link>
       </div>
     </section>
+  );
+}
+
+function MiniStats({ className }: { className: string }) {
+  return (
+    <div className={`${className} grid-cols-2 md:grid-cols-4 gap-px bg-white/10 rounded-2xl overflow-hidden border border-white/10`}>
+      {[
+        [`${FIGURES.yearsInBusiness.to} yrs`, "In market"],
+        [String(BUSINESSES.length), "Businesses"],
+        ["Pan-India", "Footprint"],
+        ["Global", "Reach"],
+      ].map(([n, l]) => (
+        <div key={l} className="bg-ink p-5">
+          <div className="text-xl md:text-2xl font-display font-semibold tracking-tight">{n}</div>
+          <div className="text-[11px] uppercase tracking-[0.16em] text-white/60 mt-1">{l}</div>
+        </div>
+      ))}
+    </div>
   );
 }
