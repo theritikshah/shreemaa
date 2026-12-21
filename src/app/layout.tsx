@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { Toaster } from "sonner";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -8,26 +8,31 @@ import { SITE_URL } from "@/config/site";
 import { GA_ID } from "@/lib/analytics";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Fonts live in the repo rather than next/font/google: Google sometimes answers
+// with file URLs Next can't parse, which breaks dev and builds at random.
+// Latin subsets; all three families are under the SIL Open Font License 1.1.
+const inter = localFont({
+  src: "../assets/fonts/inter-latin.woff2",
+  weight: "400 700",
   variable: "--font-inter",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const spaceGrotesk = localFont({
+  src: "../assets/fonts/space-grotesk-latin.woff2",
+  weight: "500 700",
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+const instrumentSerif = localFont({
+  src: [
+    { path: "../assets/fonts/instrument-serif-latin.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/instrument-serif-latin-italic.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-instrument-serif",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
