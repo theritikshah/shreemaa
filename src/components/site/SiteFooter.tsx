@@ -98,7 +98,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="relative overflow-hidden bg-ink text-white">
+    <footer data-home={pathname === "/" ? "" : undefined} className="group/footer relative overflow-hidden bg-ink text-white">
       <div className="h-px w-full bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_0%,var(--brand)_35%,var(--brand-3)_62%,rgba(255,255,255,0.06)_100%)]" />
       <div
         aria-hidden
@@ -111,7 +111,7 @@ export function SiteFooter() {
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-[clamp(20px,3vw,40px)] pt-[clamp(56px,6vw,88px)]">
         {/* Band 1 — Contact CTA / contact-page newsletter */}
-        <div className="flex flex-wrap items-end gap-[clamp(28px,4vw,48px)] border-b border-white/10 pb-[clamp(40px,5vw,64px)]">
+        <div className="flex flex-wrap items-end gap-[clamp(28px,4vw,48px)] border-b border-white/10 pb-[clamp(40px,5vw,64px)] group-data-[home]/footer:max-md:pb-16 group-data-[home]/footer:lg:[@media(max-height:900px)]:pb-7">
           {isContactPage ? (
             <>
               <div className="min-w-0 flex-[1_1_440px]">
@@ -184,7 +184,7 @@ export function SiteFooter() {
         </div>
 
         {/* Band 2 — Contact + link columns */}
-        <div className="flex flex-wrap gap-[clamp(32px,4vw,48px)] py-[clamp(40px,5vw,56px)]">
+        <div className="flex flex-wrap gap-[clamp(32px,4vw,48px)] py-[clamp(40px,5vw,56px)] group-data-[home]/footer:lg:[@media(max-height:900px)]:py-5">
           <div className="min-w-0 flex-[1_1_230px]">
             <div className="mb-3 text-[11px] uppercase tracking-[0.22em] text-white/55">
               Offices
@@ -241,7 +241,7 @@ export function SiteFooter() {
         </div>
 
         {/* Band 3 — Legal bar */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 py-5 group-data-[home]/footer:lg:[@media(max-height:900px)]:py-2">
           <p className="text-xs text-white/55">© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</p>
           <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0">
             {legal.map((l) => (
@@ -255,7 +255,7 @@ export function SiteFooter() {
 
       {/* Wordmark */}
       <div className="relative overflow-hidden px-[clamp(20px,3vw,40px)]">
-        <div className="text-[clamp(36px,12.2vw,160px)] h-[0.7em] overflow-hidden">
+        <div className="text-[clamp(36px,12.2vw,160px)] group-data-[home]/footer:lg:[@media(max-height:900px)]:text-[min(8vw,100px)] h-[0.7em] overflow-hidden">
           <div
             aria-hidden
             className="select-none whitespace-nowrap text-center font-display font-bold leading-none tracking-[-0.05em] text-white/[0.055]"

@@ -52,7 +52,7 @@ export function ScaleOffersSection() {
           </div>
 
           {/* Right Column: Cards Scrolling Vertically */}
-          <div data-sun="offers" className="relative lg:col-span-7 flex flex-col gap-6 lg:gap-8">
+          <div data-sun="offers" className="relative max-md:ml-3 lg:col-span-7 flex flex-col gap-6 lg:gap-8">
             {/* Fine curve the sun follows beside the cards; drawn by SunJourney. */}
             <svg data-sun="offers-path" aria-hidden className="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" fill="none">
               <path stroke="rgb(255 255 255 / 0.12)" />
