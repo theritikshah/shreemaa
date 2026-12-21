@@ -22,7 +22,7 @@ const organizationJsonLd = {
   name: COMPANY_NAME,
   alternateName: "SMG",
   url: SITE_URL,
-  logo: `${SITE_URL}/icon.png`,
+  logo: `${SITE_URL}/smg-logo.png`,
   foundingDate: String(FOUNDED_YEAR),
   email: CONTACT.email,
   ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),

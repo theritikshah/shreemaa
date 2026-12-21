@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, ArrowUpRight, ExternalLink } from "lucide-react";
-import logo from "@/assets/SMG-Logo-optimized (1).svg";
-import { BUSINESSES, FOUNDED_YEAR, PARTNER_ONBOARDING_URL, isSafeExternalUrl } from "@/config/site";
+import { SmgLogo } from "@/components/site/SmgLogo";
+import { BUSINESSES, PARTNER_ONBOARDING_URL, isSafeExternalUrl } from "@/config/site";
 
 type SubItem = { to?: string; href?: string; title: string; desc: string };
 
@@ -102,13 +101,9 @@ export function SiteHeader() {
         {/* Logo capsule */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-line/80 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.12)] hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] transition-shadow"
+          className="flex items-center px-5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-line/80 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.12)] hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] transition-shadow"
         >
-          <Image src={logo} alt="SMG" className="h-7 w-7 rounded-full" priority />
-          <div className="flex flex-col leading-none">
-            <span className="text-[12px] font-semibold tracking-tight text-ink">SHRI MAA GROUP</span>
-            <span className="text-[11px] uppercase tracking-[0.16em] text-ink-soft mt-0.5">Est. {FOUNDED_YEAR}</span>
-          </div>
+          <SmgLogo className="h-8 w-auto" />
         </Link>
 
         {/* Center nav capsule with hover-following pill */}

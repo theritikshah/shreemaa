@@ -9,14 +9,14 @@ const fontFile = (weight: 500 | 700) =>
   readFile(join(process.cwd(), `node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-${weight}-normal.woff`));
 
 /**
- * Branded share card: warm near-black ground, brand-red glow, logo, an eyebrow
+ * Branded share card: warm near-black ground, brand-red glow, icon, an eyebrow
  * and a headline. Rendered at build time for every route that exports it.
  */
 export async function renderOgImage({ eyebrow, title }: { eyebrow: string; title: string }) {
   const [medium, bold, logo] = await Promise.all([
     fontFile(500),
     fontFile(700),
-    readFile(join(process.cwd(), "src/assets/smg-logo.png")),
+    readFile(join(process.cwd(), "src/assets/smg-icon.png")),
   ]);
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
@@ -38,7 +38,7 @@ export async function renderOgImage({ eyebrow, title }: { eyebrow: string; title
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoSrc} width={64} height={64} style={{ borderRadius: 999, background: "#fff" }} alt="" />
+          <img src={logoSrc} width={64} height={64} alt="" />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>SHRI MAA GROUP</div>
             <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: 4, color: "rgba(247,246,243,0.6)" }}>EST. 1997</div>
