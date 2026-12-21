@@ -80,6 +80,7 @@ function Sun() {
     let stations: Station[] = [];
     let frame = 0;
     let vw = 0;
+    let wide = false;
     let vh = 0;
     let max = 0;
     const lit = new Map<HTMLElement, number>();
@@ -121,9 +122,10 @@ function Sun() {
       const line = q("era-line");
       if (!hero || !stage || !logo || !heroStop || !engineStop || !deck || !offers || !sunset || !cta || !track || !grid || !spacer || !line) return false;
 
-      const cinematic = vw >= DEFAULT_SCENE.mobileBreakpoint;
-      const wide = vw >= 1024;
-      const edge = wide ? Math.max(20, (vw - 1280) / 4) : 11;
+      // Match CSS and the hero even when a scrollbar reduces the drawable width.
+      const cinematic = window.matchMedia(`(min-width: ${DEFAULT_SCENE.mobileBreakpoint}px)`).matches;
+      wide = window.matchMedia("(min-width: 1024px)").matches;
+      const edge = wide ? Math.max(40, (vw - 1280) / 4) : 23;
       const small = wide ? 6 : 5;
       const list: Station[] = [];
 
@@ -193,7 +195,7 @@ function Sun() {
       list[list.length - 1].via = (a, b) => [
         { x: vw - edge, y: lerp(a.y, vh * 0.5, 0.4) },
         { x: vw - edge, y: vh * 0.55 },
-        { x: lerp(vw - edge, b.x, 0.55), y: lerp(vh * 0.55, b.y, 0.5) },
+        { x: vw - edge, y: Math.max(vh * 0.55, b.y - 48) },
       ];
 
       // ── 3. Impact: each figure in turn ────────────────────────────────
@@ -263,7 +265,7 @@ function Sun() {
 
       // ── 5. The four illustrations ─────────────────────────────────────
       const cards = Array.from(deck.querySelectorAll<HTMLElement>("[data-sun-card]"));
-      const stacked = vw >= 768;
+      const stacked = window.matchMedia("(min-width: 768px)").matches;
       const BASE_TOP = 240;
       // Sticky cards report their stuck position, so add up the flow instead.
       let flow = deck.getBoundingClientRect().top + y0 + (deck.firstElementChild as HTMLElement).offsetHeight;
@@ -300,7 +302,7 @@ function Sun() {
 
       // ── 6. Beside the capability cards ────────────────────────────────
       const col = offers.getBoundingClientRect();
-      const gutter = wide ? 32 : 11;
+      const gutter = wide ? 32 : Math.min(12, col.left - 19);
       const sway = wide ? 9 : 2;
       const waves = offers.querySelectorAll("article").length / 2;
       const along = (p: number): Point => ({ x: -gutter + Math.sin(p * waves * Math.PI * 2) * sway, y: p * col.height });
@@ -326,8 +328,8 @@ function Sun() {
       const leg = max - finale;
       list.push({
         id: "sunset",
-        from: finale + leg * 0.16,
-        to: finale + leg * 0.32,
+        from: finale + leg * 0.19,
+        to: finale + leg * 0.29,
         at: (t) => {
           const r = sunset.getBoundingClientRect();
           const full = clamp(Math.min(vw, vh) * 0.24, 90, 190);
@@ -336,16 +338,24 @@ function Sun() {
       });
       list.push({
         id: "cta",
-        from: finale + leg * 0.51,
-        to: finale + leg * 0.54,
+        from: finale + leg * 0.45,
+        to: finale + leg * 0.49,
         at: () => {
           const r = cta.getBoundingClientRect();
-          return { x: Math.min(vw - 14, r.right + 24), y: r.top + r.height / 2, r: small + 2, glow: 1.3 };
+          return { x: wide ? r.left - 24 : Math.min(vw - edge, r.right + 24), y: r.top + r.height / 2, r: small + 2, glow: 1.3 };
         },
-        via: (a, b) => [
-          { x: Math.min(vw - edge, a.x + (vw - a.x) * 0.5), y: a.y - vh * 0.12 },
-          { x: vw * 0.55, y: lerp(b.y, a.y, 0.45) },
-        ],
+        // Climb the column gap (outer rail on phones), then sweep above the copy.
+        via: (a, b) => {
+          const rail = wide ? a.x : vw - edge;
+          const top = Math.max(80, sunset.getBoundingClientRect().top - 62);
+          return [
+            { x: rail, y: wide ? lerp(a.y, top, 0.58) : a.y },
+            { x: rail - 4, y: top + 18 },
+            { x: rail - 44, y: top },
+            { x: lerp(b.x, rail, 0.36), y: 86 },
+            { x: b.x + 20, y: 76 },
+          ];
+        },
         swell: 2,
       });
       list.push({ id: "home", from: max - 2, to: max + 1, at: () => dot(logo) });
@@ -389,9 +399,11 @@ function Sun() {
         const c = curve([a, ...(here.via?.(a, b) ?? [arc(a, b, 0.16)]), b], e);
         // Anchors can be off screen while the sun is on its way; it isn't.
         const keep = Math.sin(Math.PI * crossing);
-        const inView = clamp(c.y, 84, vh - 28);
+        const inView = clamp(c.y, 76, vh - 28);
+        // Ease into the margin without shifting the measured endpoints.
+        const inset = lerp(6, wide ? 36 : 23, smooth(clamp(keep * 2)));
         p = {
-          x: clamp(c.x, 6, vw - 6),
+          x: clamp(c.x, inset, vw - inset),
           y: lerp(c.y, inView, clamp(keep * 6)),
           r: lerp(a.r, b.r, e) + (here.swell ?? 0) * keep,
           glow: lerp(a.glow ?? 1, b.glow ?? 1, e),
@@ -402,13 +414,15 @@ function Sun() {
       body.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0)`;
       core.style.scale = (p.r / 20).toFixed(4);
       // Solid while small; light rather than a disc once it swells into a sunset.
-      core.style.opacity = lerp(1, 0.13, clamp((p.r - 16) / 44)).toFixed(3);
-      // The halo stays atmospheric: relatively smaller around a large sun.
-      halo.style.scale = ((14 + p.r * 2.7) / 110).toFixed(4);
+      const dusk = smooth(clamp((p.r - 24) / 48));
+      core.style.opacity = (1 - dusk).toFixed(3);
+      // Broaden the light across the horizon as the solid core dissolves.
+      const scale = (14 + p.r * 2.7) / 110;
+      halo.style.scale = [(scale * (1 + dusk * 0.55)).toFixed(4), (scale * (1 - dusk * 0.34)).toFixed(4)].join(" ");
       const offLogo = here.id === "logo" ? clamp(crossing * 8) : next?.id === "home" ? clamp((1 - crossing) * 8) : here.id === "home" ? 0 : 1;
-      halo.style.opacity = (0.55 * (p.glow ?? 1) * offLogo).toFixed(3);
+      halo.style.opacity = ((0.55 + dusk * 0.2) * (p.glow ?? 1) * offLogo).toFixed(3);
 
-      const nearHeader = here.id === "logo" || here.id === "home" || (next?.id === "home" && crossing > 0.8);
+      const nearHeader = here.id === "logo" || here.id === "home" || (next?.id === "home" && crossing > 0.65);
       layer.style.zIndex = nearHeader ? Z_ABOVE_HEADER : Z_BEHIND_TEXT;
 
       // Behind the hills: hide whatever is below the ridge line.
