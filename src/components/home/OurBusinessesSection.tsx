@@ -340,7 +340,7 @@ export function OurBusinessesSection() {
                     <Icon className="mb-2 h-5 w-5 flex-none self-start text-accent md:mb-4 md:h-6 md:w-6" />
 
                     {/* Mobile-only collage image (Hidden on desktop) */}
-                    <div className="md:hidden my-1 h-24 w-full flex items-center justify-center overflow-hidden">
+                    <div className="md:hidden my-1 h-[clamp(112px,17svh,148px)] w-full flex items-center justify-center overflow-hidden">
                       <Image
                         src={card.collage}
                         alt={card.collageAlt}
